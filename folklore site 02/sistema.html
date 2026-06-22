@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folklore RPG — Sistema</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- Página Sistema Folklore ---- */
+    .sistema-wrap {
+      position: relative;
+      min-height: 100vh;
+      padding: 0 20px 40px 60px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cantos decorativos da página */
+    .page-corners { position: relative; }
+
+    /* Container do "livro" PDF */
+    .book-container {
+      position: relative;
+      flex: 1;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    /* Lombada do livro (efeito lateral) */
+    .book-spine {
+      position: absolute;
+      left: -18px;
+      top: 20px;
+      bottom: 20px;
+      width: 18px;
+      background: linear-gradient(90deg,
+        rgba(26,14,4,0.9) 0%,
+        rgba(78,46,16,0.8) 60%,
+        rgba(55,51,12,0.7) 100%);
+      border-left: 1px solid var(--dourado-escuro);
+      border-radius: 2px 0 0 2px;
+      box-shadow: -3px 0 10px rgba(0,0,0,0.4);
+    }
+
+    /* Área visual do livro */
+    .book-frame {
+      background: linear-gradient(160deg,
+        rgba(20,22,8,0.95) 0%,
+        rgba(15,18,5,0.98) 100%);
+      border: 2px solid var(--dourado-escuro);
+      border-radius: 2px 6px 6px 2px;
+      box-shadow:
+        0 8px 40px rgba(0,0,0,0.7),
+        inset 0 0 0 1px rgba(201,168,76,0.08),
+        inset 4px 0 10px rgba(0,0,0,0.3),
+        4px 4px 20px rgba(0,0,0,0.5);
+      overflow: hidden;
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra de ferramentas do livro */
+    .book-toolbar {
+      background: linear-gradient(90deg, var(--verde-escuro), var(--verde-medio));
+      border-bottom: 1px solid var(--dourado-escuro);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-title {
+      font-family: var(--fonte-titulo);
+      font-size: 0.72rem;
+      color: var(--dourado-claro);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      flex: 1;
+    }
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .zoom-btn {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--dourado-escuro);
+      color: var(--dourado-claro);
+      width: 28px; height: 28px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      font-family: var(--fonte-titulo);
+    }
+    .zoom-btn:hover {
+      background: rgba(201,168,76,0.15);
+      border-color: var(--dourado);
+    }
+    .zoom-label {
+      font-family: var(--fonte-corpo);
+      font-size: 0.85rem;
+      color: var(--creme-escuro);
+      min-width: 40px;
+      text-align: center;
+    }
+
+    /* Área do PDF */
+    .pdf-container {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      background: rgba(0,0,0,0.2);
+      min-height: 60vh;
+    }
+
+    /* ===== PLACEHOLDER QUANDO NÃO HÁ PDF ===== */
+    /* Para inserir o PDF: coloque o arquivo na pasta e
+       substitua o #pdf-placeholder por um <iframe> ou <embed> */
+    #pdf-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      padding: 40px;
+      text-align: center;
+      color: var(--creme-escuro);
+    }
+    .placeholder-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    .placeholder-title {
+      font-family: var(--fonte-titulo);
+      font-size: 1.1rem;
+      color: var(--dourado);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .placeholder-desc {
+      font-family: var(--fonte-corpo);
+      font-size: 0.95rem;
+      color: var(--creme-escuro);
+      opacity: 0.6;
+      max-width: 400px;
+      font-style: italic;
+    }
+    .placeholder-code {
+      margin-top: 20px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--dourado-escuro);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: var(--verde-brilho);
+      text-align: left;
+    }
+
+    /* Viewer PDF real (quando inserido) */
+    #pdf-viewer {
+      width: 100%;
+      height: 100%;
+      min-height: 65vh;
+      border: none;
+      display: none; /* muda para 'block' quando o PDF for inserido */
+    }
+
+    /* Ornamentos laterais do livro */
+    .book-deco-top, .book-deco-bottom {
+      text-align: center;
+      padding: 6px;
+      color: var(--dourado);
+      opacity: 0.35;
+      font-size: 1rem;
+      letter-spacing: 8px;
+      background: rgba(0,0,0,0.2);
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .book-deco-top { border-top: none; border-bottom: 1px solid rgba(201,168,76,0.1); }
+
+    /* Instruções de substituição */
+    .replace-guide {
+      max-width: 900px;
+      margin: 20px auto 0;
+      background: rgba(55,51,12,0.3);
+      border: 1px solid rgba(122,92,16,0.3);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      font-size: 0.85rem;
+      color: var(--creme-escuro);
+      opacity: 0.7;
+    }
+    .replace-guide strong {
+      color: var(--dourado);
+      font-family: var(--fonte-titulo);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .sistema-wrap { padding: 0 12px 30px 48px; }
+      .book-spine { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="main-content">
+  <div class="sistema-wrap">
+
+    <h1 class="page-title">Sistema Folklore</h1>
+    <div class="ornament-divider">❧ ✦ ❧</div>
+
+    <div class="book-container">
+      <!-- Lombada estética do livro -->
+      <div class="book-spine"></div>
+
+      <div class="book-frame book-border">
+        <!-- Ornamento topo -->
+        <div class="book-deco-top">⸻ ✦ ⸻</div>
+
+        <!-- Toolbar com zoom -->
+        <div class="book-toolbar">
+          <span class="toolbar-title">📜 &nbsp; Livro de Regras — Folklore RPG</span>
+          <div class="zoom-controls">
+            <button class="zoom-btn" id="btn-zoom-out" title="Reduzir">−</button>
+            <span class="zoom-label" id="zoom-display">100%</span>
+            <button class="zoom-btn" id="btn-zoom-in" title="Ampliar">+</button>
+            <button class="zoom-btn" id="btn-zoom-reset" title="Tamanho original" style="width:auto; padding:0 8px; font-size:0.65rem;">↺</button>
+          </div>
+        </div>
+
+        <!-- Área do PDF -->
+        <div class="pdf-container" id="pdf-container">
+
+          <!-- =====================================================
+               ZONA DE SUBSTITUIÇÃO DO PDF
+               Para inserir o PDF do sistema:
+               1. Coloque o arquivo PDF nesta pasta (ex: sistema.pdf)
+               2. Comente ou remova o #pdf-placeholder
+               3. Descomente e ajuste o #pdf-viewer abaixo
+               ===================================================== -->
+
+          <!-- PDF Viewer (descomente quando tiver o arquivo) -->
+          <!--
+          <iframe
+            id="pdf-viewer"
+            src="sistema.pdf"
+            style="display:block; width:100%; height:100%; min-height:65vh; border:none;">
+          </iframe>
+          -->
+
+          <!-- Placeholder visual enquanto sem PDF -->
+          <div id="pdf-placeholder">
+            <div class="placeholder-icon">📜</div>
+            <div class="placeholder-title">Aguardando o Grimório</div>
+            <p class="placeholder-desc">
+              O Livro de Regras do Sistema Folklore será exibido aqui.
+              Para adicionar o PDF, siga as instruções abaixo.
+            </p>
+            <div class="placeholder-code">
+              &lt;!-- Substitua pelo arquivo PDF --&gt;<br>
+              &lt;iframe src="<strong>sistema.pdf</strong>"<br>
+              &nbsp;&nbsp;style="display:block; width:100%;<br>
+              &nbsp;&nbsp;height:65vh; border:none;"&gt;<br>
+              &lt;/iframe&gt;
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Ornamento base -->
+        <div class="book-deco-bottom">⸻ ✦ ⸻</div>
+      </div>
+
+      <!-- Guia de substituição -->
+      <div class="replace-guide">
+        <strong>📁 Como inserir o PDF:</strong> &nbsp;
+        Coloque o arquivo <code>sistema.pdf</code> nesta mesma pasta e substitua o bloco de placeholder
+        pelo &lt;iframe&gt; indicado no código-fonte desta página.
+        O viewer suporta zoom e scroll automáticos do PDF.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="menu.js"></script>
+<script>
+  // Injeta menu
+  FolkloreMenu.injectMenu('sistema.html');
+
+  /* ---- Controle de Zoom ---- */
+  const container = document.getElementById('pdf-container');
+  const viewer    = document.getElementById('pdf-viewer');
+  const display   = document.getElementById('zoom-display');
+  let zoom = 100;
+
+  function applyZoom() {
+    display.textContent = zoom + '%';
+    // Aplica zoom via CSS transform no conteúdo do iframe
+    if (viewer && viewer.style.display !== 'none') {
+      viewer.style.transform = `scale(${zoom / 100})`;
+      viewer.style.transformOrigin = 'top left';
+      viewer.style.width = `${10000 / zoom}%`;
+      viewer.style.height = `${Math.max(65, 65 * 100 / zoom)}vh`;
+    }
+  }
+
+  document.getElementById('btn-zoom-in').addEventListener('click', () => {
+    if (zoom < 200) { zoom += 10; applyZoom(); }
+  });
+  document.getElementById('btn-zoom-out').addEventListener('click', () => {
+    if (zoom > 50) { zoom -= 10; applyZoom(); }
+  });
+  document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+    zoom = 100; applyZoom();
+  });
+
+  // Zoom via teclado
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom = Math.min(200, zoom + 10); applyZoom(); }
+      if (e.key === '-')                   { e.preventDefault(); zoom = Math.max(50,  zoom - 10); applyZoom(); }
+      if (e.key === '0')                   { e.preventDefault(); zoom = 100; applyZoom(); }
+    }
+  });
+</script>
+</body>
+</html>

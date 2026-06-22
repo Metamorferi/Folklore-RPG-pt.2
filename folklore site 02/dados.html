@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folklore RPG — Rolagem de Dados</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- Página Dados ---- */
+    .dados-wrap {
+      position: relative;
+      min-height: 100vh;
+      padding: 0 24px 60px 60px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dados-layout {
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    /* Painel principal dos dados */
+    .dice-panel {
+      background: linear-gradient(160deg, rgba(30,34,8,0.8), rgba(15,18,5,0.9));
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 4px;
+      padding: 36px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Ornamento de fundo */
+    .dice-panel::before {
+      content: '🎲';
+      position: absolute;
+      font-size: 12rem;
+      right: -20px;
+      bottom: -30px;
+      opacity: 0.03;
+      pointer-events: none;
+    }
+
+    /* Grade dos dados — horizontal no desktop, vertical no mobile */
+    .dice-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 24px;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    /* Card de cada dado */
+    .dice-card {
+      flex: 1;
+      max-width: 240px;
+      background: linear-gradient(160deg, rgba(55,51,12,0.5), rgba(20,22,8,0.8));
+      border: 1px solid rgba(122,92,16,0.5);
+      border-radius: 4px;
+      padding: 28px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .dice-card:hover {
+      border-color: var(--dourado);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.5), 0 0 25px rgba(201,168,76,0.12);
+    }
+    .dice-card:active { transform: translateY(-1px) scale(0.98); }
+    .dice-card.rolling { animation: rollDice 0.5s ease; }
+
+    /* Brilho ao passar o mouse */
+    .dice-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .dice-card:hover::before { opacity: 1; }
+
+    /* SVG do dado */
+    .dice-svg-wrap {
+      width: 90px; height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .dice-card:hover .dice-svg-wrap { transform: scale(1.06); }
+
+    .dice-svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+    }
+
+    /* Resultado numérico */
+    .dice-result {
+      font-family: var(--fonte-titulo);
+      font-size: 3rem;
+      color: var(--dourado-claro);
+      line-height: 1;
+      min-height: 3rem;
+      text-shadow: 0 0 20px rgba(201,168,76,0.4);
+      transition: all 0.1s;
+    }
+    .dice-result.flickering { animation: numberFlicker 0.06s steps(1) infinite; }
+    .dice-result.critical { color: #ff6b35; text-shadow: 0 0 30px rgba(255,107,53,0.6); }
+    .dice-result.min-val  { color: var(--verde-brilho); }
+
+    /* Nome do dado */
+    .dice-name {
+      font-family: var(--fonte-titulo);
+      font-size: 0.8rem;
+      letter-spacing: 4px;
+      color: var(--creme-escuro);
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    /* Botão "Rolar" */
+    .dice-btn {
+      font-family: var(--fonte-titulo);
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--dourado);
+      border: 1px solid rgba(122,92,16,0.5);
+      border-radius: var(--radius);
+      padding: 6px 16px;
+      background: rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.2s;
+      pointer-events: none; /* clique no card inteiro */
+    }
+    .dice-card:hover .dice-btn {
+      border-color: var(--dourado);
+      background: rgba(201,168,76,0.08);
+    }
+
+    /* Indicador de crítico/falha */
+    .dice-badge {
+      font-family: var(--fonte-titulo);
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      padding: 3px 10px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.3s;
+      min-height: 20px;
+    }
+    .dice-badge.show { opacity: 1; }
+    .dice-badge.crit { background: rgba(255,107,53,0.2); color: #ff6b35; border: 1px solid rgba(255,107,53,0.4); }
+    .dice-badge.min  { background: rgba(111,122,49,0.2); color: var(--verde-brilho); border: 1px solid rgba(111,122,49,0.4); }
+    .dice-badge.neutral { display: none; }
+
+    /* ---- Histórico ---- */
+    .history-panel {
+      background: rgba(15,18,5,0.6);
+      border: 1px solid rgba(122,92,16,0.35);
+      border-radius: 4px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .history-title {
+      font-family: var(--fonte-titulo);
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: var(--dourado);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(122,92,16,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .history-clear {
+      font-size: 0.6rem;
+      letter-spacing: 1px;
+      color: rgba(201,168,76,0.4);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .history-clear:hover { color: var(--dourado); }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-empty {
+      font-family: var(--fonte-corpo);
+      font-style: italic;
+      color: rgba(200,184,130,0.3);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 12px 0;
+    }
+    .history-entry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      background: rgba(55,51,12,0.3);
+      border: 1px solid rgba(122,92,16,0.2);
+      border-radius: var(--radius);
+      animation: fadeInUp 0.3s ease;
+    }
+    .hist-dice {
+      font-size: 1.2rem;
+      opacity: 0.7;
+    }
+    .hist-type {
+      font-family: var(--fonte-titulo);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: var(--verde-brilho);
+      text-transform: uppercase;
+      flex: 1;
+    }
+    .hist-result {
+      font-family: var(--fonte-titulo);
+      font-size: 1.3rem;
+      color: var(--dourado-claro);
+    }
+    .hist-result.crit { color: #ff6b35; }
+    .hist-result.min  { color: var(--verde-brilho); }
+    .hist-time {
+      font-family: var(--fonte-corpo);
+      font-size: 0.72rem;
+      color: rgba(200,184,130,0.3);
+    }
+
+    /* Dica de clique */
+    .dice-hint {
+      text-align: center;
+      font-family: var(--fonte-corpo);
+      font-size: 0.82rem;
+      font-style: italic;
+      color: rgba(200,184,130,0.35);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .dados-wrap { padding: 0 14px 50px 48px; }
+      .dice-grid { flex-direction: column; align-items: center; }
+      .dice-card { max-width: 100%; width: 100%; flex-direction: row; padding: 18px 20px; }
+      .dice-svg-wrap { width: 65px; height: 65px; flex-shrink: 0; }
+      .dice-result { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="main-content">
+  <div class="dados-wrap">
+    <h1 class="page-title">Rolagem de Dados</h1>
+    <div class="ornament-divider">❧ ✦ ❧</div>
+
+    <div class="dados-layout">
+
+      <!-- Painel dos dados -->
+      <div class="dice-panel">
+        <div class="dice-grid" id="dice-grid">
+
+          <!-- D20 -->
+          <div class="dice-card" id="dice-d20" data-sides="20" data-icon="⬡">
+            <div class="dice-svg-wrap">
+              <svg class="dice-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gd20" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6F7A31"/>
+                    <stop offset="50%" stop-color="#4E4C12"/>
+                    <stop offset="100%" stop-color="#37330C"/>
+                  </linearGradient>
+                </defs>
+                <!-- Icosaedro simplificado (D20) -->
+                <polygon points="50,4 96,30 96,70 50,96 4,70 4,30"
+                  fill="url(#gd20)" stroke="#C9A84C" stroke-width="1.5"/>
+                <polygon points="50,4 74,20 50,36 26,20"
+                  fill="rgba(0,0,0,0.15)" stroke="#C9A84C" stroke-width="0.8"/>
+                <polygon points="50,36 74,20 96,30 74,52"
+                  fill="rgba(255,255,255,0.04)" stroke="#C9A84C" stroke-width="0.8"/>
+                <polygon points="50,36 26,20 4,30 26,52"
+                  fill="rgba(0,0,0,0.08)" stroke="#C9A84C" stroke-width="0.8"/>
+                <polygon points="50,36 74,52 50,68 26,52"
+                  fill="rgba(255,255,255,0.06)" stroke="#C9A84C" stroke-width="0.8"/>
+                <polygon points="50,68 74,52 96,70 50,96"
+                  fill="rgba(0,0,0,0.12)" stroke="#C9A84C" stroke-width="0.8"/>
+                <polygon points="50,68 26,52 4,70 50,96"
+                  fill="rgba(255,255,255,0.03)" stroke="#C9A84C" stroke-width="0.8"/>
+                <text x="50" y="56" text-anchor="middle" fill="#E8C96A" font-size="14" font-family="Cinzel,serif" font-weight="700">D20</text>
+              </svg>
+            </div>
+            <div class="dice-result" id="result-d20">—</div>
+            <div class="dice-badge" id="badge-d20"></div>
+            <div class="dice-name">Vinte Faces</div>
+            <div class="dice-btn">Rolar</div>
+          </div>
+
+          <!-- D6 -->
+          <div class="dice-card" id="dice-d6" data-sides="6">
+            <div class="dice-svg-wrap">
+              <svg class="dice-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gd6" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#97933B"/>
+                    <stop offset="100%" stop-color="#4E4C12"/>
+                  </linearGradient>
+                </defs>
+                <!-- Cubo (D6) isométrico -->
+                <rect x="14" y="14" width="72" height="72" rx="8"
+                  fill="url(#gd6)" stroke="#C9A84C" stroke-width="1.5"/>
+                <!-- Faces do cubo -->
+                <rect x="14" y="14" width="72" height="72" rx="8"
+                  fill="rgba(255,255,255,0.04)"/>
+                <!-- Pontos do 6 (padrão decorativo) -->
+                <circle cx="30" cy="30" r="5" fill="#C9A84C" opacity="0.6"/>
+                <circle cx="70" cy="30" r="5" fill="#C9A84C" opacity="0.6"/>
+                <circle cx="30" cy="50" r="5" fill="#C9A84C" opacity="0.6"/>
+                <circle cx="70" cy="50" r="5" fill="#C9A84C" opacity="0.6"/>
+                <circle cx="30" cy="70" r="5" fill="#C9A84C" opacity="0.6"/>
+                <circle cx="70" cy="70" r="5" fill="#C9A84C" opacity="0.6"/>
+                <!-- Brilho -->
+                <rect x="14" y="14" width="72" height="30" rx="8"
+                  fill="rgba(255,255,255,0.05)"/>
+                <text x="50" y="58" text-anchor="middle" fill="#E8C96A" font-size="14" font-family="Cinzel,serif" font-weight="700" opacity="0">D6</text>
+              </svg>
+            </div>
+            <div class="dice-result" id="result-d6">—</div>
+            <div class="dice-badge" id="badge-d6"></div>
+            <div class="dice-name">Seis Faces</div>
+            <div class="dice-btn">Rolar</div>
+          </div>
+
+          <!-- D4 -->
+          <div class="dice-card" id="dice-d4" data-sides="4">
+            <div class="dice-svg-wrap">
+              <svg class="dice-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gd4" x1="0%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stop-color="#A6AE34"/>
+                    <stop offset="100%" stop-color="#37330C"/>
+                  </linearGradient>
+                </defs>
+                <!-- Tetraedro (D4) -->
+                <polygon points="50,6 94,86 6,86"
+                  fill="url(#gd4)" stroke="#C9A84C" stroke-width="1.5"/>
+                <!-- Divisões internas -->
+                <line x1="50" y1="6" x2="50" y2="86" stroke="#C9A84C" stroke-width="0.8" opacity="0.5"/>
+                <line x1="50" y1="46" x2="94" y2="86" stroke="#C9A84C" stroke-width="0.8" opacity="0.5"/>
+                <line x1="50" y1="46" x2="6" y2="86" stroke="#C9A84C" stroke-width="0.8" opacity="0.5"/>
+                <!-- Faces de luz/sombra -->
+                <polygon points="50,6 94,86 50,46" fill="rgba(255,255,255,0.06)"/>
+                <polygon points="50,6 6,86 50,46"  fill="rgba(0,0,0,0.1)"/>
+                <polygon points="6,86 94,86 50,46" fill="rgba(255,255,255,0.04)"/>
+                <!-- Texto -->
+                <text x="50" y="80" text-anchor="middle" fill="#E8C96A" font-size="13" font-family="Cinzel,serif" font-weight="700">D4</text>
+              </svg>
+            </div>
+            <div class="dice-result" id="result-d4">—</div>
+            <div class="dice-badge" id="badge-d4"></div>
+            <div class="dice-name">Quatro Faces</div>
+            <div class="dice-btn">Rolar</div>
+          </div>
+
+        </div><!-- /dice-grid -->
+        <div class="dice-hint">Clique em um dado para rolar</div>
+      </div>
+
+      <!-- Histórico -->
+      <div class="history-panel">
+        <div class="history-title">
+          Histórico de Rolagens
+          <span class="history-clear" id="history-clear" title="Limpar histórico">Limpar</span>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="history-empty">Nenhuma rolagem ainda…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="menu.js"></script>
+<script>
+  FolkloreMenu.injectMenu('dados.html');
+
+  /* ---- Configuração dos dados ---- */
+  const DICE_CONFIG = {
+    d20: { sides: 20, icon: '⬡', critMin: 1, critMax: 20 },
+    d6:  { sides: 6,  icon: '⬜', critMin: 1, critMax: 6  },
+    d4:  { sides: 4,  icon: '△', critMin: 1, critMax: 4  },
+  };
+
+  const MAX_HISTORY = 5;
+  let history = [];
+
+  /* ---- Lógica de rolagem ---- */
+  function rollDice(type) {
+    const config = DICE_CONFIG[type];
+    const card   = document.getElementById(`dice-${type}`);
+    const resEl  = document.getElementById(`result-${type}`);
+    const badge  = document.getElementById(`badge-${type}`);
+
+    // Impede re-clique durante animação
+    if (card.classList.contains('rolling')) return;
+
+    const finalResult = Math.floor(Math.random() * config.sides) + 1;
+
+    // Animação de "flickering" por 600ms
+    card.classList.add('rolling');
+    resEl.classList.add('flickering');
+    resEl.classList.remove('critical', 'min-val');
+    badge.className = 'dice-badge';
+    badge.textContent = '';
+
+    let elapsed = 0;
+    const flickerInterval = setInterval(() => {
+      resEl.textContent = Math.floor(Math.random() * config.sides) + 1;
+      elapsed += 60;
+      if (elapsed >= 600) {
+        clearInterval(flickerInterval);
+        resEl.classList.remove('flickering');
+        resEl.textContent = finalResult;
+        card.classList.remove('rolling');
+
+        // Crítico / mínimo
+        if (finalResult === config.critMax) {
+          resEl.classList.add('critical');
+          badge.className = 'dice-badge crit show';
+          badge.textContent = '✦ Crítico!';
+        } else if (finalResult === config.critMin) {
+          resEl.classList.add('min-val');
+          badge.className = 'dice-badge min show';
+          badge.textContent = '✧ Falha';
+        } else {
+          badge.className = 'dice-badge neutral';
+        }
+
+        // Adiciona ao histórico
+        addToHistory(type, finalResult, config);
+      }
+    }, 60);
+  }
+
+  /* ---- Histórico ---- */
+  function addToHistory(type, result, config) {
+    const now = new Date();
+    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    history.unshift({ type: `D${config.sides}`, icon: config.icon, result, max: config.critMax, min: config.critMin, time });
+    if (history.length > MAX_HISTORY) history = history.slice(0, MAX_HISTORY);
+
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty">Nenhuma rolagem ainda…</div>';
+      return;
+    }
+    list.innerHTML = history.map(h => {
+      const isCrit = h.result === h.max;
+      const isMin  = h.result === h.min;
+      const cls    = isCrit ? 'crit' : isMin ? 'min' : '';
+      const label  = isCrit ? '✦ Crítico' : isMin ? '✧ Falha' : '';
+      return `
+        <div class="history-entry">
+          <span class="hist-dice">${h.type === 'D20' ? '⬡' : h.type === 'D6' ? '⬜' : '△'}</span>
+          <span class="hist-type">${h.type}${label ? ' — ' + label : ''}</span>
+          <span class="hist-result ${cls}">${h.result}</span>
+          <span class="hist-time">${h.time}</span>
+        </div>`;
+    }).join('');
+  }
+
+  /* ---- Eventos de clique nos cards ---- */
+  document.getElementById('dice-d20').addEventListener('click', () => rollDice('d20'));
+  document.getElementById('dice-d6').addEventListener('click',  () => rollDice('d6'));
+  document.getElementById('dice-d4').addEventListener('click',  () => rollDice('d4'));
+
+  /* ---- Limpar histórico ---- */
+  document.getElementById('history-clear').addEventListener('click', () => {
+    history = [];
+    renderHistory();
+  });
+
+  /* ---- Atalhos de teclado ---- */
+  document.addEventListener('keydown', e => {
+    if (e.key === '1') rollDice('d20');
+    if (e.key === '2') rollDice('d6');
+    if (e.key === '3') rollDice('d4');
+  });
+</script>
+</body>
+</html>

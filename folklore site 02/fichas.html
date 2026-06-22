@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folklore RPG — Ficha de Personagem</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- Página Fichas ---- */
+    .fichas-wrap {
+      position: relative;
+      min-height: 100vh;
+      padding: 0 20px 80px 60px;
+    }
+
+    /* Papel envelhecido para a ficha */
+    .sheet-paper {
+      background: linear-gradient(160deg,
+        rgba(240,230,200,0.07) 0%,
+        rgba(200,180,120,0.05) 50%,
+        rgba(180,160,100,0.03) 100%);
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 3px;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 30px 40px;
+      position: relative;
+      box-shadow:
+        0 8px 40px rgba(0,0,0,0.5),
+        inset 0 0 0 1px rgba(201,168,76,0.06),
+        inset 0 0 60px rgba(0,0,0,0.2);
+      animation: fadeInUp 0.5s ease;
+    }
+    /* Bordas duplas estilo livro */
+    .sheet-paper::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 1px;
+      pointer-events: none;
+    }
+
+    /* === CABEÇALHO DA FICHA === */
+    .sheet-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(201,168,76,0.25);
+    }
+    .name-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .name-label {
+      font-family: var(--fonte-titulo);
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: var(--dourado);
+      text-transform: uppercase;
+    }
+    .name-input {
+      font-family: var(--fonte-titulo);
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--dourado-escuro);
+      border-radius: 0;
+      color: var(--dourado-claro);
+      padding: 4px 0;
+      width: 100%;
+    }
+    .name-input:focus { border-bottom-color: var(--dourado); box-shadow: none; }
+
+    /* Vida (coração) */
+    .hp-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .hp-heart {
+      color: var(--laranja);
+      font-size: 1.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(184,94,20,0.4));
+    }
+    .hp-inputs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hp-input {
+      width: 42px;
+      text-align: center;
+      font-family: var(--fonte-titulo);
+      font-size: 1rem;
+      padding: 4px 6px;
+    }
+    .hp-sep {
+      color: var(--dourado);
+      font-family: var(--fonte-titulo);
+      font-size: 1rem;
+    }
+    .hp-label {
+      font-family: var(--fonte-titulo);
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      color: var(--verde-brilho);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Escudo (abaixo do coração) */
+    .shield-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-top: 6px;
+    }
+    .shield-icon { font-size: 1.2rem; color: var(--creme-escuro); opacity: 0.6; }
+    .shield-input {
+      width: 42px;
+      text-align: center;
+      font-size: 0.9rem;
+      padding: 3px 4px;
+    }
+
+    /* === CORPO DA FICHA — layout 2 colunas === */
+    .sheet-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* === ATRIBUTOS (coluna esquerda) === */
+    .atributos-section {}
+    .section-title {
+      font-family: var(--fonte-titulo);
+      font-size: 0.9rem;
+      color: var(--dourado-claro);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--dourado-escuro), transparent);
+      margin-top: 6px;
+    }
+
+    /* Linha de atributo */
+    .attr-row {
+      margin-bottom: 14px;
+    }
+    .attr-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    /* Checkbox de proficiência */
+    .prof-check {
+      width: 14px; height: 14px;
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 2px;
+      cursor: pointer;
+      background: rgba(0,0,0,0.3);
+      flex-shrink: 0;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .prof-check.checked {
+      background: var(--dourado-escuro);
+      border-color: var(--dourado);
+    }
+    .prof-check.checked::after {
+      content: '✓';
+      color: var(--dourado-claro);
+      font-size: 0.7rem;
+    }
+    .attr-name {
+      font-family: var(--fonte-titulo);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: var(--creme-escuro);
+      text-transform: uppercase;
+      flex: 1;
+    }
+    .attr-value-input {
+      width: 34px;
+      text-align: center;
+      font-size: 0.9rem;
+      padding: 2px 4px;
+    }
+
+    /* Barra de 12 quadradinhos + controles */
+    .attr-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .attr-ctrl-btn {
+      width: 20px; height: 20px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--dourado-escuro);
+      color: var(--dourado);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+      line-height: 1;
+      padding: 0;
+    }
+    .attr-ctrl-btn:hover { background: rgba(201,168,76,0.15); border-color: var(--dourado); }
+
+    /* 12 quadradinhos */
+    .attr-boxes {
+      display: flex;
+      gap: 3px;
+      flex: 1;
+    }
+    .attr-box {
+      width: 16px; height: 16px;
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 2px;
+      background: rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .attr-box.filled {
+      background: var(--verde-claro);
+      border-color: var(--verde-brilho);
+      box-shadow: inset 0 0 4px rgba(111,122,49,0.4);
+    }
+    .attr-box:hover { border-color: var(--dourado); }
+
+    /* Modificador (círculo com +/- e número) */
+    .attr-mod {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: 4px;
+    }
+    .mod-circle {
+      width: 36px; height: 36px;
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 50%;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .mod-sign {
+      width: 16px;
+      background: transparent;
+      border: none;
+      color: var(--dourado);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 0;
+      font-family: var(--fonte-titulo);
+      outline: none;
+    }
+    .mod-num {
+      width: 22px;
+      background: transparent;
+      border: none;
+      color: var(--creme);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 0;
+      font-family: var(--fonte-corpo);
+      outline: none;
+    }
+
+    /* === CARACTERÍSTICAS (coluna direita) === */
+    .caracteristicas-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .carac-label {
+      font-family: var(--fonte-titulo);
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: var(--dourado-escuro);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .carac-textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    /* Silhueta do personagem com 5 círculos de equipamento */
+    .char-silhouette-wrap {
+      position: relative;
+      width: 100%;
+      /* altura fixa para caber silhueta + slots nas laterais */
+      height: 300px;
+      margin-top: 8px;
+    }
+
+    /* SVG ocupa o centro exato do container */
+    .char-svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 110px;   /* largura visual da silhueta */
+      height: auto;
+      z-index: 1;
+      opacity: 0.65;
+      display: block;
+    }
+
+    /* Slots de equipamento — círculos posicionados em torno da silhueta */
+    .equip-slot {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 50%;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: all 0.2s;
+      z-index: 2;
+      /* centraliza o conteúdo interno */
+      gap: 0;
+    }
+    .equip-slot:hover {
+      border-color: var(--dourado);
+      box-shadow: 0 0 12px rgba(201,168,76,0.25);
+    }
+
+    /*
+      Posições dos 5 slots ao redor da silhueta centralizada.
+      A silhueta fica em left:50%, top:50%.
+      Usamos left/top com translate para centralizar cada slot.
+    */
+    /* Cabeça — topo, centralizado */
+    .equip-slot.head {
+      top:  10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    /* Ombro esquerdo */
+    .equip-slot.shoulder-l {
+      top:  50%;
+      left: calc(50% - 100px);
+      transform: translateY(-50%);
+    }
+    /* Ombro direito */
+    .equip-slot.shoulder-r {
+      top:  50%;
+      left: calc(50% + 54px);
+      transform: translateY(-50%);
+    }
+    /* Perna esquerda — inferior esquerdo */
+    .equip-slot.leg-l {
+      bottom: 20px;
+      left:   calc(50% - 76px);
+      transform: none;
+    }
+    /* Perna direita — inferior direito */
+    .equip-slot.leg-r {
+      bottom: 20px;
+      left:   calc(50% + 30px);
+      transform: none;
+    }
+
+    .slot-input-sign {
+      width: 14px;
+      font-size: 0.7rem;
+      color: var(--dourado);
+      text-align: center;
+      background: none;
+      border: none;
+      outline: none;
+      padding: 0;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .slot-input-num {
+      width: 24px;
+      font-size: 0.85rem;
+      color: var(--creme);
+      text-align: center;
+      background: none;
+      border: none;
+      outline: none;
+      padding: 0;
+    }
+
+    /* === INVENTÁRIO === */
+    .inventario-section { margin-top: 10px; }
+    .inventario-textarea {
+      width: 100%;
+      min-height: 90px;
+    }
+
+    /* === EVOLUÇÃO ESPIRITUAL === */
+    .evolucao-section { margin-top: 16px; }
+    .evolucao-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .evo-box {
+      flex: 1;
+      min-width: 20px;
+      height: 20px;
+      border: 1px solid var(--dourado-escuro);
+      border-radius: 2px;
+      background: rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .evo-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent, transparent 4px,
+        rgba(201,168,76,0.15) 4px, rgba(201,168,76,0.15) 5px
+      );
+    }
+    .evo-box.filled {
+      background: var(--dourado-escuro);
+      border-color: var(--dourado);
+    }
+    .evo-box.filled::after { display: none; }
+
+    /* === BOTÃO SALVAR === */
+    .save-bar {
+      text-align: center;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(201,168,76,0.2);
+    }
+    .save-hint {
+      font-family: var(--fonte-corpo);
+      font-size: 0.8rem;
+      color: var(--creme-escuro);
+      opacity: 0.5;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* Toast de confirmação */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: linear-gradient(135deg, var(--verde-floresta), var(--verde-medio));
+      border: 1px solid var(--dourado);
+      color: var(--dourado-claro);
+      font-family: var(--fonte-titulo);
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      z-index: 3000;
+      opacity: 0;
+      transition: all 0.4s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .fichas-wrap { padding: 0 14px 80px 50px; }
+      .sheet-body { grid-template-columns: 1fr; }
+      .sheet-paper { padding: 20px 16px 30px; }
+      .attr-boxes .attr-box { width: 13px; height: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="main-content">
+  <div class="fichas-wrap">
+    <h1 class="page-title">Ficha de Personagem</h1>
+    <div class="ornament-divider">❧ ✦ ❧</div>
+
+    <div class="sheet-paper" id="character-sheet">
+
+      <!-- CABEÇALHO -->
+      <div class="sheet-header">
+        <div class="name-block">
+          <span class="name-label">Nome:</span>
+          <input type="text" class="name-input" id="char-name" placeholder="Nome do personagem…">
+        </div>
+        <div class="hp-block">
+          <div class="hp-heart">♥</div>
+          <div class="hp-inputs">
+            <input type="number" class="hp-input" id="hp-atual" placeholder="0" min="0" title="Vida atual">
+            <span class="hp-sep">/</span>
+            <input type="number" class="hp-input" id="hp-max" placeholder="0" min="0" title="Vida máxima">
+          </div>
+          <div class="hp-label">Vida</div>
+          <div class="shield-block">
+            <div class="shield-icon">🛡</div>
+            <input type="number" class="shield-input" id="armor" placeholder="0" title="Armadura/Defesa">
+          </div>
+        </div>
+      </div>
+
+      <!-- CORPO -->
+      <div class="sheet-body">
+
+        <!-- ATRIBUTOS (esquerda) -->
+        <div class="atributos-section">
+          <div class="section-title">Atributos</div>
+          <div id="attrs-container">
+            <!-- Gerado por JS -->
+          </div>
+        </div>
+
+        <!-- CARACTERÍSTICAS (direita) -->
+        <div class="caracteristicas-section">
+          <div class="section-title">Características</div>
+
+          <div>
+            <div class="carac-label">Minhas Características</div>
+            <textarea class="carac-textarea" id="carac-text"
+              placeholder="Descreva as características físicas e emocionais do seu personagem…"></textarea>
+          </div>
+
+          <!-- Silhueta + slots de equipamento -->
+          <div>
+            <div class="carac-label">Equipamentos</div>
+            <div class="char-silhouette-wrap">
+
+              <!--
+                Silhueta fiel à Imagem 02:
+                Boneco de linha simples, em pé, braços levemente afastados,
+                com hachuras diagonais na região do cabelo.
+                viewBox 0 0 80 200 — proporções idênticas à referência.
+              -->
+              <svg class="char-svg"
+                viewBox="0 0 80 200"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                stroke="#C8B882"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <!-- ── Cabeça ── -->
+                <ellipse cx="40" cy="18" rx="12" ry="14"/>
+
+                <!-- Hachuras diagonais no cabelo (topo da cabeça) -->
+                <!-- Zona do cabelo: arco superior da elipse, de x≈30 a x≈50, y≈6 a y≈16 -->
+                <clipPath id="hairClip">
+                  <ellipse cx="40" cy="18" rx="12" ry="14"/>
+                </clipPath>
+                <g clip-path="url(#hairClip)" stroke="#C8B882" stroke-width="1.1" opacity="0.9">
+                  <!-- Hachuras diagonais — só aparecem no topo da cabeça -->
+                  <line x1="28" y1="14" x2="34" y2="5"/>
+                  <line x1="32" y1="13" x2="38" y2="4"/>
+                  <line x1="36" y1="12" x2="42" y2="4"/>
+                  <line x1="40" y1="12" x2="46" y2="4"/>
+                  <line x1="44" y1="13" x2="50" y2="5"/>
+                  <line x1="47" y1="15" x2="52" y2="8"/>
+                </g>
+
+                <!-- ── Pescoço ── -->
+                <line x1="36" y1="31" x2="36" y2="37"/>
+                <line x1="44" y1="31" x2="44" y2="37"/>
+
+                <!-- ── Tronco (retangular simples, como na imagem 02) ── -->
+                <rect x="26" y="37" width="28" height="52" rx="1"/>
+
+                <!-- ── Braço esquerdo ── -->
+                <!-- Ombro → cotovelo → pulso → mão -->
+                <path d="M26 42 L12 70 L10 92"/>
+                <!-- Mão esquerda (dedos simples) -->
+                <path d="M10 92 Q7 95 8 100"/>
+                <line x1="10" y1="92" x2="8"  y2="100"/>
+                <line x1="10" y1="92" x2="10" y2="101"/>
+                <line x1="10" y1="92" x2="12" y2="101"/>
+                <line x1="10" y1="92" x2="14" y2="99"/>
+                <!-- Palma -->
+                <path d="M8 99 Q10 103 14 100"/>
+
+                <!-- ── Braço direito ── -->
+                <path d="M54 42 L68 70 L70 92"/>
+                <!-- Mão direita -->
+                <line x1="70" y1="92" x2="66" y2="101"/>
+                <line x1="70" y1="92" x2="68" y2="102"/>
+                <line x1="70" y1="92" x2="70" y2="102"/>
+                <line x1="70" y1="92" x2="72" y2="101"/>
+                <path d="M66 100 Q68 104 72 101"/>
+
+                <!-- ── Quadril ── -->
+                <line x1="26" y1="89" x2="54" y2="89"/>
+                <path d="M26 89 L22 99 L58 99 L54 89"/>
+
+                <!-- ── Perna esquerda ── -->
+                <line x1="29" y1="99" x2="27" y2="155"/>
+                <line x1="27" y1="155" x2="25" y2="188"/>
+
+                <!-- ── Perna direita ── -->
+                <line x1="51" y1="99" x2="53" y2="155"/>
+                <line x1="53" y1="155" x2="55" y2="188"/>
+
+                <!-- ── Pé esquerdo ── -->
+                <path d="M25 188 Q18 191 16 195 Q19 198 28 197 L28 188"/>
+
+                <!-- ── Pé direito ── -->
+                <path d="M55 188 Q62 191 64 195 Q61 198 52 197 L52 188"/>
+
+              </svg>
+
+              <!-- ── 5 slots de equipamento posicionados ao redor ── -->
+
+              <!-- Slot 1: Cabeça (acima) -->
+              <div class="equip-slot head" title="Equipamento — Cabeça">
+                <select class="slot-input-sign"><option>+</option><option>-</option></select>
+                <input type="number" class="slot-input-num" placeholder="0" min="0">
+              </div>
+
+              <!-- Slot 2: Ombro/mão esquerda -->
+              <div class="equip-slot shoulder-l" title="Equipamento — Esquerda">
+                <select class="slot-input-sign"><option>+</option><option>-</option></select>
+                <input type="number" class="slot-input-num" placeholder="0" min="0">
+              </div>
+
+              <!-- Slot 3: Ombro/mão direita -->
+              <div class="equip-slot shoulder-r" title="Equipamento — Direita">
+                <select class="slot-input-sign"><option>+</option><option>-</option></select>
+                <input type="number" class="slot-input-num" placeholder="0" min="0">
+              </div>
+
+              <!-- Slot 4: Perna esquerda (inferior esquerdo) -->
+              <div class="equip-slot leg-l" title="Equipamento — Perna Esquerda">
+                <select class="slot-input-sign"><option>+</option><option>-</option></select>
+                <input type="number" class="slot-input-num" placeholder="0" min="0">
+              </div>
+
+              <!-- Slot 5: Perna direita (inferior direito) -->
+              <div class="equip-slot leg-r" title="Equipamento — Perna Direita">
+                <select class="slot-input-sign"><option>+</option><option>-</option></select>
+                <input type="number" class="slot-input-num" placeholder="0" min="0">
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /sheet-body -->
+
+      <!-- INVENTÁRIO (largura total) -->
+      <div class="inventario-section">
+        <div class="section-title">Inventário</div>
+        <textarea class="inventario-textarea" id="inventario-text"
+          placeholder="Escreva livremente os itens do inventário do seu personagem…"></textarea>
+      </div>
+
+      <!-- EVOLUÇÃO ESPIRITUAL -->
+      <div class="evolucao-section">
+        <div class="section-title">Evolução Espiritual</div>
+        <div class="evolucao-bar" id="evolucao-bar">
+          <!-- 10 caixas geradas por JS -->
+        </div>
+      </div>
+
+      <!-- BOTÃO SALVAR -->
+      <div class="save-bar">
+        <button class="btn btn-gold" id="btn-save-char" style="font-size:1rem; padding:12px 36px; letter-spacing:3px;">
+          ＋ &nbsp; Salvar Personagem na Campanha
+        </button>
+        <div class="save-hint">A ficha será salva em Campanhas e ficará disponível para edição futura.</div>
+      </div>
+
+    </div><!-- /sheet-paper -->
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✦ Personagem salvo com sucesso! ✦</div>
+
+<script src="menu.js"></script>
+<script>
+  FolkloreMenu.injectMenu('fichas.html');
+
+  /* ---- Definição dos Atributos ---- */
+  const ATRIBUTOS = [
+    { id: 'forca',         nome: 'Força',         temMod: true  },
+    { id: 'agilidade',     nome: 'Agilidade',     temMod: true  },
+    { id: 'resistencia',   nome: 'Resistência',   temMod: true  },
+    { id: 'carisma',       nome: 'Carisma',       temMod: false },
+    { id: 'inteligencia',  nome: 'Inteligência',  temMod: true  },
+    { id: 'ancestralidade',nome: 'Ancestralidade',temMod: true  },
+  ];
+
+  const attrsContainer = document.getElementById('attrs-container');
+
+  ATRIBUTOS.forEach(attr => {
+    const row = document.createElement('div');
+    row.className = 'attr-row';
+
+    // Cabeçalho com checkbox, nome, valor
+    const header = document.createElement('div');
+    header.className = 'attr-header';
+
+    const check = document.createElement('div');
+    check.className = 'prof-check';
+    check.title = 'Proficiência';
+    check.addEventListener('click', () => check.classList.toggle('checked'));
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'attr-name';
+    nameSpan.textContent = attr.nome;
+
+    const valInput = document.createElement('input');
+    valInput.type = 'number';
+    valInput.className = 'attr-value-input';
+    valInput.id = `val-${attr.id}`;
+    valInput.placeholder = '0';
+    valInput.min = '0';
+    valInput.max = '12';
+    valInput.title = `Valor de ${attr.nome}`;
+
+    header.appendChild(check);
+    header.appendChild(nameSpan);
+    header.appendChild(valInput);
+
+    // Barra de 12 quadrados + botões - e +
+    const barRow = document.createElement('div');
+    barRow.className = 'attr-bar-row';
+
+    const btnMinus = document.createElement('button');
+    btnMinus.className = 'attr-ctrl-btn';
+    btnMinus.textContent = '−';
+    btnMinus.title = 'Diminuir';
+
+    const boxesWrap = document.createElement('div');
+    boxesWrap.className = 'attr-boxes';
+
+    // 12 quadradinhos clicáveis
+    const boxes = [];
+    for (let i = 0; i < 12; i++) {
+      const box = document.createElement('div');
+      box.className = 'attr-box';
+      box.title = `${i + 1}`;
+      box.addEventListener('click', () => {
+        const filled = boxes.filter(b => b.classList.contains('filled')).length;
+        if (box.classList.contains('filled')) {
+          // Desmarca este e todos acima
+          boxes.forEach((b, idx) => { if (idx >= i) b.classList.remove('filled'); });
+        } else {
+          // Marca até este
+          boxes.forEach((b, idx) => { if (idx <= i) b.classList.add('filled'); });
+        }
+        syncValue();
+      });
+      boxesWrap.appendChild(box);
+      boxes.push(box);
+    }
+
+    function syncValue() {
+      const filled = boxes.filter(b => b.classList.contains('filled')).length;
+      valInput.value = filled || '';
+    }
+
+    // Sync bidirecional: input numérico → quadradinhos
+    valInput.addEventListener('input', () => {
+      const v = Math.max(0, Math.min(12, parseInt(valInput.value) || 0));
+      boxes.forEach((b, i) => b.classList.toggle('filled', i < v));
+    });
+
+    btnMinus.addEventListener('click', () => {
+      const filled = boxes.filter(b => b.classList.contains('filled')).length;
+      if (filled > 0) {
+        boxes[filled - 1].classList.remove('filled');
+        syncValue();
+      }
+    });
+
+    const btnPlus = document.createElement('button');
+    btnPlus.className = 'attr-ctrl-btn';
+    btnPlus.textContent = '＋';
+    btnPlus.title = 'Aumentar';
+    btnPlus.addEventListener('click', () => {
+      const filled = boxes.filter(b => b.classList.contains('filled')).length;
+      if (filled < 12) {
+        boxes[filled].classList.add('filled');
+        syncValue();
+      }
+    });
+
+    barRow.appendChild(btnMinus);
+    barRow.appendChild(boxesWrap);
+    barRow.appendChild(btnPlus);
+
+    // Modificador (se o atributo tiver)
+    if (attr.temMod) {
+      const modWrap = document.createElement('div');
+      modWrap.className = 'attr-mod';
+      const modCircle = document.createElement('div');
+      modCircle.className = 'mod-circle';
+      modCircle.title = `Modificador de ${attr.nome}`;
+
+      const modSign = document.createElement('select');
+      modSign.className = 'mod-sign';
+      modSign.innerHTML = '<option>+</option><option>-</option>';
+
+      const modNum = document.createElement('input');
+      modNum.type = 'number';
+      modNum.className = 'mod-num';
+      modNum.placeholder = '0';
+      modNum.min = '0';
+      modNum.id = `mod-${attr.id}`;
+
+      modCircle.appendChild(modSign);
+      modCircle.appendChild(modNum);
+      modWrap.appendChild(modCircle);
+      barRow.appendChild(modWrap);
+    }
+
+    row.appendChild(header);
+    row.appendChild(barRow);
+    attrsContainer.appendChild(row);
+  });
+
+  /* ---- Evolução Espiritual (10 caixas) ---- */
+  const evoBar = document.getElementById('evolucao-bar');
+  for (let i = 0; i < 10; i++) {
+    const box = document.createElement('div');
+    box.className = 'evo-box';
+    box.title = `Nível ${i + 1}`;
+    box.addEventListener('click', () => {
+      const filled = Array.from(evoBar.children).filter(b => b.classList.contains('filled'));
+      const idx = Array.from(evoBar.children).indexOf(box);
+      if (box.classList.contains('filled')) {
+        Array.from(evoBar.children).forEach((b, j) => { if (j >= idx) b.classList.remove('filled'); });
+      } else {
+        Array.from(evoBar.children).forEach((b, j) => { if (j <= idx) b.classList.add('filled'); });
+      }
+    });
+    evoBar.appendChild(box);
+  }
+
+  /* ---- Coleta dados da ficha ---- */
+  function collectSheetData() {
+    const data = {
+      id:       Date.now(),
+      nome:     document.getElementById('char-name').value.trim() || 'Sem nome',
+      hpAtual:  document.getElementById('hp-atual').value,
+      hpMax:    document.getElementById('hp-max').value,
+      armadura: document.getElementById('armor').value,
+      carac:    document.getElementById('carac-text').value,
+      inventario: document.getElementById('inventario-text').value,
+      atributos:  {},
+      evolucao:   Array.from(evoBar.children).filter(b => b.classList.contains('filled')).length,
+      equipSlots: [],
+    };
+
+    ATRIBUTOS.forEach(attr => {
+      const v = document.getElementById(`val-${attr.id}`)?.value || '0';
+      const m = attr.temMod ? document.getElementById(`mod-${attr.id}`)?.value || '0' : null;
+      data.atributos[attr.id] = { valor: v, mod: m };
+    });
+
+    // Slots de equipamento
+    document.querySelectorAll('.equip-slot').forEach(slot => {
+      const sign = slot.querySelector('select')?.value || '+';
+      const num  = slot.querySelector('input')?.value  || '0';
+      data.equipSlots.push({ sign, num });
+    });
+
+    return data;
+  }
+
+  /* ---- Salvar na Campanha (localStorage) ---- */
+  document.getElementById('btn-save-char').addEventListener('click', () => {
+    const data = collectSheetData();
+
+    // Recupera personagens salvos
+    let personagens = [];
+    try { personagens = JSON.parse(localStorage.getItem('folklore_personagens') || '[]'); }
+    catch(e) { personagens = []; }
+
+    // Verifica se há personagem com mesmo nome para atualizar
+    const existIdx = personagens.findIndex(p => p.nome === data.nome);
+    if (existIdx >= 0) {
+      personagens[existIdx] = data;
+    } else {
+      personagens.push(data);
+    }
+
+    localStorage.setItem('folklore_personagens', JSON.stringify(personagens));
+
+    // Toast de confirmação
+    const toast = document.getElementById('toast');
+    toast.textContent = `✦ "${data.nome}" salvo com sucesso! ✦`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  });
+
+  /* ---- Restaurar ficha se vier de campanhas ---- */
+  window.addEventListener('DOMContentLoaded', () => {
+    const editId = sessionStorage.getItem('folklore_edit_id');
+    if (!editId) return;
+    sessionStorage.removeItem('folklore_edit_id');
+
+    let personagens = [];
+    try { personagens = JSON.parse(localStorage.getItem('folklore_personagens') || '[]'); }
+    catch(e) { return; }
+
+    const char = personagens.find(p => p.id == editId);
+    if (!char) return;
+
+    document.getElementById('char-name').value   = char.nome     || '';
+    document.getElementById('hp-atual').value    = char.hpAtual  || '';
+    document.getElementById('hp-max').value      = char.hpMax    || '';
+    document.getElementById('armor').value       = char.armadura || '';
+    document.getElementById('carac-text').value  = char.carac    || '';
+    document.getElementById('inventario-text').value = char.inventario || '';
+
+    // Atributos
+    if (char.atributos) {
+      ATRIBUTOS.forEach(attr => {
+        const v = char.atributos[attr.id]?.valor || '0';
+        const input = document.getElementById(`val-${attr.id}`);
+        if (input) {
+          input.value = v;
+          input.dispatchEvent(new Event('input'));
+        }
+      });
+    }
+
+    // Evolução
+    if (char.evolucao) {
+      Array.from(evoBar.children).forEach((b, i) => {
+        b.classList.toggle('filled', i < char.evolucao);
+      });
+    }
+  });
+</script>
+</body>
+</html>

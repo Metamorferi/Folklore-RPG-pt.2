@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folklore RPG — Início</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- Página Inicial ---- */
+    .home-wrap {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 60px 60px;
+    }
+
+    /* Placeholder para arte principal */
+    .art-placeholder {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .art-placeholder::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(15,18,5,0.55) 0%,
+        rgba(15,18,5,0.3) 30%,
+        rgba(15,18,5,0.65) 70%,
+        rgba(15,18,5,0.95) 100%
+      );
+    }
+    /* Imagem da arte entra aqui quando disponível */
+    .art-placeholder img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+    }
+
+    /* Padrão decorativo de fundo quando sem imagem */
+    .art-bg-pattern {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          60deg,
+          transparent,
+          transparent 60px,
+          rgba(78,76,18,0.04) 60px,
+          rgba(78,76,18,0.04) 61px
+        ),
+        repeating-linear-gradient(
+          -60deg,
+          transparent,
+          transparent 60px,
+          rgba(55,51,12,0.04) 60px,
+          rgba(55,51,12,0.04) 61px
+        );
+    }
+
+    /* Ornamentos SVG de fundo */
+    .bg-ornament {
+      position: absolute;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    .bg-ornament-1 { top: 5%; right: 8%; width: 300px; height: 300px; }
+    .bg-ornament-2 { bottom: 10%; left: 8%; width: 200px; height: 200px; }
+
+    /* Conteúdo central */
+    .home-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 800px;
+      width: 100%;
+      animation: fadeInUp 0.9s ease;
+    }
+
+    /* Runa decorativa acima do título */
+    .home-rune {
+      font-size: 2.5rem;
+      color: var(--dourado);
+      opacity: 0.6;
+      letter-spacing: 12px;
+      margin-bottom: 12px;
+      animation: glow-pulse 4s ease infinite;
+    }
+
+    /* Título principal */
+    .home-title {
+      font-family: var(--fonte-titulo);
+      font-size: clamp(3rem, 8vw, 6rem);
+      color: var(--dourado-claro);
+      letter-spacing: 10px;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 60px rgba(201,168,76,0.4),
+        0 2px 4px rgba(0,0,0,0.8);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .home-subtitle {
+      font-family: var(--fonte-corpo);
+      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      color: var(--verde-brilho);
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      font-style: italic;
+      margin-bottom: 30px;
+    }
+
+    /* Linha ornamental */
+    .home-divider {
+      width: 280px;
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .home-divider::before, .home-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--dourado));
+    }
+    .home-divider::after {
+      background: linear-gradient(90deg, var(--dourado), transparent);
+    }
+    .home-divider-gem {
+      width: 10px; height: 10px;
+      background: var(--dourado);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px rgba(201,168,76,0.5);
+      flex-shrink: 0;
+    }
+
+    /* Descrição */
+    .home-desc {
+      font-family: var(--fonte-corpo);
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      color: var(--creme-escuro);
+      line-height: 1.9;
+      max-width: 560px;
+      margin: 0 auto 40px;
+      font-style: italic;
+    }
+
+    /* Botões de navegação rápida */
+    .home-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .home-nav-card {
+      background: linear-gradient(160deg,
+        rgba(55,51,12,0.6),
+        rgba(15,18,5,0.8));
+      border: 1px solid rgba(122,92,16,0.5);
+      border-radius: var(--radius);
+      padding: 22px 16px 18px;
+      text-decoration: none;
+      color: var(--creme-escuro);
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+    .home-nav-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg,
+        rgba(201,168,76,0.06),
+        transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .home-nav-card:hover {
+      border-color: var(--dourado);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 20px rgba(201,168,76,0.1);
+      color: var(--dourado-claro);
+    }
+    .home-nav-card:hover::before { opacity: 1; }
+
+    .nav-card-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    }
+    .nav-card-label {
+      font-family: var(--fonte-titulo);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    /* Canto duplo decorativo */
+    .home-corner {
+      position: absolute;
+      z-index: 2;
+      color: var(--dourado);
+      opacity: 0.35;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .home-corner.tl { top: 18px; left: 52px; }
+    .home-corner.tr { top: 18px; right: 18px; }
+    .home-corner.bl { bottom: 18px; left: 52px; }
+    .home-corner.br { bottom: 18px; right: 18px; }
+
+    /* Padrão indígena decorativo no rodapé */
+    .home-footer-pattern {
+      position: absolute;
+      bottom: 0;
+      left: 40px; right: 0;
+      height: 60px;
+      overflow: hidden;
+      z-index: 1;
+      opacity: 0.12;
+    }
+
+    @media (max-width: 600px) {
+      .home-wrap { padding: 16px 16px 50px 50px; }
+      .home-nav-grid { grid-template-columns: repeat(2, 1fr); }
+      .bg-ornament { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="main-content">
+  <div class="home-wrap">
+
+    <!-- Arte placeholder — substitua o conteúdo desta div depois -->
+    <div class="art-placeholder" id="art-placeholder-main">
+      <div class="art-bg-pattern"></div>
+      <!-- SVG ornamental como fundo decorativo -->
+      <svg class="bg-ornament bg-ornament-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#A6AE34" stroke-width="0.8">
+        <circle cx="100" cy="100" r="90"/>
+        <circle cx="100" cy="100" r="70"/>
+        <circle cx="100" cy="100" r="50"/>
+        <path d="M100 10 L190 100 L100 190 L10 100 Z"/>
+        <path d="M100 30 L170 100 L100 170 L30 100 Z"/>
+        <path d="M60 60 Q100 20 140 60 Q180 100 140 140 Q100 180 60 140 Q20 100 60 60Z"/>
+      </svg>
+      <svg class="bg-ornament bg-ornament-2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#97933B" stroke-width="1">
+        <path d="M20 20 L60 20 L60 60 L20 60 Z"/>
+        <path d="M40 10 L40 70 M10 40 L70 40"/>
+        <path d="M80 80 L140 80 L140 140 L80 140 Z"/>
+        <path d="M110 70 L110 150 M70 110 L150 110"/>
+        <circle cx="110" cy="110" r="20"/>
+      </svg>
+    </div>
+
+    <!-- Cantos decorativos -->
+    <div class="home-corner tl">✦</div>
+    <div class="home-corner tr">✦</div>
+    <div class="home-corner bl">✦</div>
+    <div class="home-corner br">✦</div>
+
+    <!-- Conteúdo central -->
+    <div class="home-content">
+      <div class="home-rune">᛭ ᚠ ᛟ ᚱ ᛫</div>
+
+      <h1 class="home-title">Folklore</h1>
+      <p class="home-subtitle">RPG de Mesa — Folclore Brasileiro</p>
+
+      <div class="home-divider">
+        <div class="home-divider-gem"></div>
+      </div>
+
+      <p class="home-desc">
+        Adentre as profundezas da floresta encantada.
+        Encontre criaturas do folclore, teça histórias épicas
+        e descubra os mistérios que habitam o coração da Amazônia.
+      </p>
+
+      <!-- Grade de navegação -->
+      <div class="home-nav-grid">
+        <a href="sistema.html" class="home-nav-card">
+          <span class="nav-card-icon">📜</span>
+          <span class="nav-card-label">Sistema<br>Folklore</span>
+        </a>
+        <a href="historias.html" class="home-nav-card">
+          <span class="nav-card-icon">📖</span>
+          <span class="nav-card-label">Histórias<br>Pré-prontas</span>
+        </a>
+        <a href="fichas.html" class="home-nav-card">
+          <span class="nav-card-icon">🧾</span>
+          <span class="nav-card-label">Ficha de<br>Personagem</span>
+        </a>
+        <a href="dados.html" class="home-nav-card">
+          <span class="nav-card-icon">🎲</span>
+          <span class="nav-card-label">Rolagem<br>de Dados</span>
+        </a>
+        <a href="campanhas.html" class="home-nav-card">
+          <span class="nav-card-icon">⚔️</span>
+          <span class="nav-card-label">Campanhas<br>em Jogo</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Padrão indígena no rodapé (SVG) -->
+    <div class="home-footer-pattern">
+      <svg width="100%" height="60" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="indigena" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+            <rect width="40" height="40" fill="none"/>
+            <path d="M0 20 L10 10 L20 20 L10 30 Z" fill="#C9A84C"/>
+            <path d="M20 20 L30 10 L40 20 L30 30 Z" fill="#C9A84C"/>
+            <circle cx="10" cy="20" r="3" fill="#97933B"/>
+            <circle cx="30" cy="20" r="3" fill="#97933B"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="60" fill="url(#indigena)"/>
+      </svg>
+    </div>
+
+  </div>
+</div>
+
+<script src="menu.js"></script>
+<script>
+  // Injeta menu lateral
+  FolkloreMenu.injectMenu('index.html');
+</script>
+</body>
+</html>
